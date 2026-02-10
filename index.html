@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Tienda - Accesorios</title>
+    <link rel="stylesheet" href="styles.css">
+    <!-- Librería para generar Excel -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <!-- Librería para generar PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+</head>
+<body>
+    <!-- Intro Animada -->
+    <div id="intro-screen" class="intro-screen">
+        <div class="intro-content">
+            <div class="intro-logo">
+                <img src="logo.png" alt="Toscana Logo" class="intro-logo-img">
+            </div>
+            <div class="intro-text">
+                <h1 class="intro-brand-main">TOSCANA</h1>
+                <h2 class="intro-brand-sub">SHOP</h2>
+                <p class="intro-slogan">Accesorios que realzan tu estilo</p>
+            </div>
+            <div class="intro-loader">
+                <div class="loader-bar"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <div class="header-brand">
+                <h1 class="brand-title">
+                    <img src="logo.png" alt="Toscana" class="logo">
+                    <div class="brand-text">
+                        <div class="brand-names">
+                            <span class="brand-main">TOSCANA</span>
+                            <span class="brand-sub">SHOP</span>
+                        </div>
+                        <p class="slogan" id="slogan"></p>
+                    </div>
+                </h1>
+                <div class="social-icons">
+                    <a href="https://www.instagram.com/toscana.goya/" target="_blank" rel="noopener noreferrer" class="social-link" title="Síguenos en Instagram">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                            <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+                        </svg>
+                    </a>
+                    <a href="https://www.facebook.com/profile.php?id=61575207365335" target="_blank" rel="noopener noreferrer" class="social-link" title="Síguenos en Facebook">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button id="btn-login" onclick="showLoginForm()" class="btn-admin">🔐 Admin</button>
+                <button id="btn-add-product" onclick="toggleAdminPanel()" class="btn-admin" style="display: none;">⚙️ Panel Admin</button>
+                <button id="btn-sales" onclick="toggleSalesPanel()" class="btn-admin" style="display: none;">📊 Ventas</button>
+                <button id="btn-receipt" onclick="showReceiptForm()" class="btn-admin" style="display: none;">🧾 Comprobante</button>
+                <button id="btn-logout" onclick="logout()" class="btn-logout" style="display: none;">🚪 Cerrar Sesión</button>
+                <div class="cart-icon" onclick="toggleCart()">
+                    🛒 Carrito <span id="cart-count">0</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Panel de Administración con Pestañas -->
+    <div class="admin-panel-floating">
+        <div id="admin-panel" class="admin-form hidden">
+            <div class="admin-tabs">
+                <button class="tab-btn active" onclick="switchTab('products')">📦 Agregar Producto</button>
+                <button class="tab-btn" onclick="switchTab('discounts')">🎁 Gestión de Descuentos</button>
+            </div>
+
+            <!-- PESTAÑA: AGREGAR PRODUCTO -->
+            <div id="tab-products" class="tab-content active">
+                <h3>Nuevo Producto</h3>
+                <form id="product-form">
+                    <div class="form-group">
+                        <label>Nombre del producto:</label>
+                        <input type="text" id="product-name" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Categoría:</label>
+                        <select id="product-category" required>
+                            <option value="aros">👂 Aros</option>
+                            <option value="pulseras">💎 Pulseras</option>
+                            <option value="anillos">💍 Anillos</option>
+                            <option value="collares">📿 Collares</option>
+                            <option value="broches">📌 Broches</option>
+                            <option value="hebillas">🎗️Hebillas</option>
+                            <option value="colitas">🎀 Colitas</option>
+                            <option value="llaveros">🔑 Llaveros</option>
+                            <option value="fiestas">🎉 Fiestas</option>
+                            <option value="tobilleras">🦶 Tobilleras</option>
+                            <option value="esclavas">⛓️ Esclavas</option>
+                            <option value="otros">🌟 Otros</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Precio ($):</label>
+                        <input type="text" id="product-price" placeholder="$2.500,00" required>
+                        <small style="color: #666;">Ingresa solo números, el formato se aplicará automáticamente</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Stock disponible:</label>
+                        <input type="number" id="product-stock" min="0" value="1" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Descripción:</label>
+                        <textarea id="product-description" rows="3" maxlength="104" required></textarea>
+                        <small style="color: #666;">Máximo 104 caracteres</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Foto del producto:</label>
+                        <input type="file" id="product-image" accept="image/*" required>
+                        <div id="image-preview"></div>
+                    </div>
+                    
+                    <button type="submit" class="btn-primary">Guardar Producto</button>
+                    <button type="button" onclick="toggleAdminPanel()" class="btn-secondary">Cancelar</button>
+                </form>
+            </div>
+
+            <!-- PESTAÑA: GESTIÓN DE DESCUENTOS -->
+            <div id="tab-discounts" class="tab-content">
+                <h3>🎁 Configuración de Promociones</h3>
+                
+                <div class="discount-config">
+                    <div class="form-group">
+                        <label>Seleccionar fecha especial:</label>
+                        <select id="discount-event" onchange="updateDiscountPreview()">
+                            <option value="">-- Seleccionar ocasión --</option>
+                            <optgroup label="💘 Amor y regalos">
+                                <option value="San Valentín|💘">San Valentín</option>
+                                <option value="Día de la Primavera|🌸">Día de la Primavera</option>
+                            </optgroup>
+                            <optgroup label="👩‍👧‍👦 Familia">
+                                <option value="Día de la Madre|👩">Día de la Madre</option>
+                                <option value="Día del Padre|👨">Día del Padre</option>
+                                <option value="Día del Niño|🧒">Día del Niño</option>
+                            </optgroup>
+                            <optgroup label="🎄 Fiestas tradicionales">
+                                <option value="Navidad|🎄">Navidad</option>
+                                <option value="Año Nuevo|🎆">Año Nuevo</option>
+                                <option value="Reyes Magos|👑">Reyes Magos</option>
+                            </optgroup>
+                            <optgroup label="🎭 Feriados nacionales">
+                                <option value="Carnaval|🎭">Carnaval</option>
+                                <option value="Semana Santa|✝️">Semana Santa</option>
+                                <option value="Día del Trabajador|🛠️">Día del Trabajador</option>
+                            </optgroup>
+                            <optgroup label="🛍️ Fechas comerciales">
+                                <option value="Hot Sale|🔥">Hot Sale</option>
+                                <option value="Cyber Monday|💻">Cyber Monday</option>
+                                <option value="Black Friday|🖤">Black Friday</option>
+                            </optgroup>
+                            <optgroup label="💎 Fechas especiales">
+                                <option value="Día de la Mujer|💐">Día de la Mujer</option>
+                                <option value="Día del Diseño|🎨">Día del Diseño</option>
+                                <option value="Promoción Especial|✨">Promoción Especial / Evento Personalizado</option>
+                            </optgroup>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Porcentaje de descuento:</label>
+                        <div class="discount-input-wrapper">
+                            <input type="number" id="discount-percentage" min="1" max="99" value="10" oninput="updateDiscountPreview()">
+                            <span class="discount-symbol">%</span>
+                        </div>
+                        <div class="quick-buttons">
+                            <button type="button" onclick="setDiscountPercentage(5)" class="quick-btn">5%</button>
+                            <button type="button" onclick="setDiscountPercentage(10)" class="quick-btn">10%</button>
+                            <button type="button" onclick="setDiscountPercentage(15)" class="quick-btn">15%</button>
+                            <button type="button" onclick="setDiscountPercentage(20)" class="quick-btn">20%</button>
+                            <button type="button" onclick="setDiscountPercentage(25)" class="quick-btn">25%</button>
+                            <button type="button" onclick="setDiscountPercentage(50)" class="quick-btn">50%</button>
+                        </div>
+                    </div>
+
+                    <!-- NUEVO: Vigencia de la promoción -->
+                    <div class="validity-section">
+                        <h4>📅 Vigencia de la Promoción</h4>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Fecha de inicio:</label>
+                                <input type="date" id="discount-start-date" onchange="updateDiscountPreview()">
+                            </div>
+                            <div class="form-group">
+                                <label>Fecha de fin:</label>
+                                <input type="date" id="discount-end-date" onchange="updateDiscountPreview()">
+                            </div>
+                        </div>
+                        <div id="validity-status" class="validity-status">
+                            <!-- El estado se actualizará dinámicamente -->
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Estado de la promoción:</label>
+                        <div class="toggle-wrapper">
+                            <input type="checkbox" id="discount-active" class="toggle-input" onchange="updateDiscountPreview()">
+                            <label for="discount-active" class="toggle-label">
+                                <span class="toggle-text-inactive">INACTIVA</span>
+                                <span class="toggle-text-active">ACTIVA</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="discount-preview" id="discount-preview">
+                        <h4>✅ Vista previa de la promoción:</h4>
+                        <div class="preview-badge">
+                            <div class="badge-discount">
+                                <span class="discount-emoji" id="preview-emoji">🎉</span>
+                                <span class="discount-text" id="preview-text">10% OFF</span>
+                            </div>
+                            <div class="badge-event" id="preview-event">Selecciona una fecha especial</div>
+                        </div>
+                        <div class="preview-example">
+                            <p>Ejemplo de precio:</p>
+                            <p class="price-example">
+                                <span class="original-price">$10.000</span>
+                                →
+                                <span class="discounted-price" id="preview-price">$9.000</span>
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="apply-section">
+                        <h4>🎯 Aplicar descuento:</h4>
+                        <button type="button" onclick="applyDiscountToAll()" class="btn-apply-all">
+                            🌐 APLICAR A TODOS LOS PRODUCTOS
+                        </button>
+                        <p style="margin-top: 10px; color: #666; font-size: 14px;">
+                            o aplicar/quitar individualmente desde la lista de productos abajo ↓
+                        </p>
+                    </div>
+
+                    <button type="button" onclick="saveDiscountConfig()" class="btn-primary">💾 Guardar Configuración</button>
+                    <button type="button" onclick="toggleAdminPanel()" class="btn-secondary">Cancelar</button>
+                </div>
+            </div>
+
+            <!-- LISTA DE PRODUCTOS (se muestra en ambas pestañas) -->
+            <div class="products-admin-list" id="products-admin-list">
+                <h4>📋 Mis Productos</h4>
+                <div id="promotion-status" class="promotion-status"></div>
+                
+                <!-- Buscador de productos con filtro de categorías -->
+                <div class="product-search-section">
+                    <div class="search-filter-container">
+                        <!-- Input de búsqueda -->
+                        <div class="search-input-wrapper">
+                            <span class="search-icon">🔍</span>
+                            <input 
+                                type="text" 
+                                id="product-search-input" 
+                                placeholder="Buscar producto por nombre..." 
+                                oninput="filterAdminProducts()"
+                                class="search-input-main"
+                            >
+                            <button class="clear-search-btn" onclick="clearProductSearch()" title="Limpiar búsqueda">✖</button>
+                        </div>
+                        
+                        <!-- Select de categorías -->
+                        <select id="product-filter-category" class="filter-select" onchange="filterAdminProducts()">
+                            <option value="todos">✨ Todos</option>
+                            <option value="aros">👂 Aros</option>
+                            <option value="anillos">💍 Anillos</option>
+                            <option value="collares">📿 Collares</option>
+                            <option value="pulseras">💎 Pulseras</option>
+                            <option value="broches">📌 Broches</option>
+                            <option value="hebillas">🎗️ Hebillas</option>
+                            <option value="colitas">🎀 Colitas</option>
+                            <option value="llaveros">🔑 Llaveros</option>
+                            <option value="fiestas">🎉 Fiestas</option>
+                            <option value="tobilleras">🦶 Tobilleras</option>
+                            <option value="esclavas">⛓️ Esclavas</option>
+                            <option value="otros">🌟 Otros</option>
+                        </select>
+                    </div>
+                    <div id="search-results-count" class="search-results-count"></div>
+                </div>
+                
+                <div id="admin-products-container" class="admin-products-scrollable">
+                    <!-- Los productos se cargarán aquí -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Modal -->
+    <div class="admin-panel-floating" id="login-modal" style="display: none;">
+        <div class="admin-form" id="login-form">
+            <h3>🔐 Acceso Administrador</h3>
+            <form id="admin-login-form" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label>Usuario:</label>
+                    <input type="text" id="admin-username" required autocomplete="username">
+                </div>
+                
+                <div class="form-group">
+                    <label>Contraseña:</label>
+                    <input type="password" id="admin-password" required autocomplete="current-password">
+                </div>
+                
+                <div id="login-error" class="login-error"></div>
+                
+                <button type="submit" class="btn-primary">Iniciar Sesión</button>
+                <button type="button" onclick="hideLoginForm()" class="btn-secondary">Cancelar</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal de Generar Comprobante -->
+    <div class="admin-panel-floating" id="receipt-modal" style="display: none;">
+        <div class="admin-form receipt-form" id="receipt-form-container">
+            <h3>🧾 Generar Comprobante de Compra</h3>
+            <form id="receipt-form" onsubmit="generateReceipt(event)">
+                <div class="form-group">
+                    <label>Número de Ticket:</label>
+                    <input type="number" id="receipt-number" min="1" value="1" required>
+                    <small style="color: #666;">Número correlativo del comprobante</small>
+                </div>
+
+                <div id="receipt-items-container">
+                    <h4 style="color: #667eea; margin: 20px 0 10px 0;">Productos</h4>
+                    <div class="receipt-item" data-item="1">
+                        <div class="form-group">
+                            <label>Producto 1:</label>
+                            <input type="text" class="receipt-product-name" required placeholder="Nombre del producto">
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Cantidad:</label>
+                                <input type="number" class="receipt-product-qty" min="1" value="1" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Precio Unit. ($):</label>
+                                <input type="text" class="receipt-product-price" placeholder="$1.500,00" required>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="button" onclick="addReceiptItem()" class="btn-secondary" style="margin-bottom: 15px;">
+                    ➕ Agregar otro producto
+                </button>
+
+                <!-- Total Display -->
+                <div class="form-group" style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin: 15px 0;">
+                    <label style="font-size: 18px; font-weight: bold; color: #667eea;">Total:</label>
+                    <div id="receipt-total-display" style="font-size: 24px; font-weight: bold; color: #333; margin-top: 5px;">$0,00</div>
+                </div>
+
+                <div class="form-group">
+                    <label>Nombre del Cliente:</label>
+                    <input type="text" id="receipt-customer" required placeholder="Ej: María González">
+                </div>
+
+                <div class="form-group">
+                    <label>Método de Pago:</label>
+                    <select id="receipt-payment" required>
+                        <option value="Efectivo">💵 Efectivo</option>
+                        <option value="Transferencia">🏦 Transferencia</option>
+                        <option value="Tarjeta de Débito">💳 Tarjeta de Débito</option>
+                        <option value="Tarjeta de Crédito">💳 Tarjeta de Crédito</option>
+                        <option value="Mercado Pago">📱 Mercado Pago</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Estado del Pago:</label>
+                    <select id="receipt-status" required>
+                        <option value="Pagado">✅ Pagado</option>
+                        <option value="Pendiente">⏳ Pendiente</option>
+                        <option value="Señado">💰 Señado</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Fecha:</label>
+                    <input type="date" id="receipt-date" required>
+                </div>
+
+                <button type="submit" class="btn-primary">📄 Generar Comprobante PDF</button>
+                <button type="button" onclick="hideReceiptForm()" class="btn-secondary">Cancelar</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Panel de Ventas -->
+    <div class="admin-panel-floating" id="sales-panel" style="display: none;">
+        <div class="admin-form sales-form">
+            <div class="sales-header">
+                <h3>📊 Gestión de Ventas</h3>
+                <button onclick="toggleSalesPanel()" class="sales-close-btn" type="button">✖</button>
+            </div>
+            
+            <!-- Resumen de ventas totales -->
+            <div class="sales-summary">
+                <div class="summary-card">
+                    <div class="summary-label">Total Vendido (General)</div>
+                    <div class="summary-value" id="total-sales-amount">$0,00</div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-label">Cantidad de Ventas (General)</div>
+                    <div class="summary-value" id="total-sales-count">0</div>
+                </div>
+            </div>
+
+            <!-- Balance Mensual -->
+            <div class="monthly-balance-section">
+                <h4>📅 Balance Mensual</h4>
+                <div class="month-selector">
+                    <label>Seleccionar mes:</label>
+                    <select id="month-filter" onchange="updateMonthlyBalance()">
+                        <option value="all">Todos los meses</option>
+                    </select>
+                </div>
+                <div class="monthly-summary">
+                    <div class="monthly-card">
+                        <div class="monthly-label">Ventas del Mes</div>
+                        <div class="monthly-value" id="monthly-sales-count">0</div>
+                    </div>
+                    <div class="monthly-card">
+                        <div class="monthly-label">Total del Mes</div>
+                        <div class="monthly-value" id="monthly-sales-amount">$0,00</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Formulario para registrar nueva venta -->
+            <div class="add-sale-section">
+                <h4>➕ Registrar Nueva Venta</h4>
+                <form id="sale-form" onsubmit="handleSaleSubmit(event)">
+                    <div class="form-group">
+                        <label>Producto:</label>
+                        <input type="text" id="sale-product" required placeholder="Nombre del producto">
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Cantidad:</label>
+                            <input type="number" id="sale-quantity" min="1" value="1" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Precio Unitario ($):</label>
+                            <input type="text" id="sale-price" placeholder="$1.500,00" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Fecha:</label>
+                        <input type="date" id="sale-date" required>
+                    </div>
+                    
+                    <button type="submit" class="btn-primary">Guardar Venta</button>
+                </form>
+            </div>
+
+            <!-- Botones de Exportación -->
+            <div class="export-section">
+                <h4>📥 Exportar Reportes</h4>
+                <div class="export-buttons">
+                    <button onclick="exportToExcel()" class="btn-export btn-excel">
+                        📊 Exportar a Excel
+                    </button>
+                    <button onclick="exportToPDF()" class="btn-export btn-pdf">
+                        📄 Exportar a PDF
+                    </button>
+                </div>
+            </div>
+
+            <!-- Acciones del historial -->
+            <div class="sales-actions">
+                <button onclick="clearSalesHistory()" class="btn-clear-sales">🗑️ Limpiar Historial</button>
+            </div>
+            
+            <!-- Lista de ventas -->
+            <div id="sales-list" class="sales-list">
+                <!-- Las ventas se cargarán aquí -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Filtros de Categoría -->
+    <div class="filters container">
+        <button class="filter-btn active" onclick="filterProducts('todos')">✨ Todos</button>
+        <button class="filter-btn" onclick="filterProducts('aros')">👂 Aros</button>
+        <button class="filter-btn" onclick="filterProducts('pulseras')">💎 Pulseras</button>
+        <button class="filter-btn" onclick="filterProducts('anillos')">💍 Anillos</button>
+        <button class="filter-btn" onclick="filterProducts('collares')">📿 Collares</button>
+        <button class="filter-btn" onclick="filterProducts('broches')">📌 Broches</button>
+        <button class="filter-btn" onclick="filterProducts('hebillas')">🎀 Hebillas</button>
+        <button class="filter-btn" onclick="filterProducts('colitas')">🎗️ Colitas</button>
+        <button class="filter-btn" onclick="filterProducts('llaveros')">🔑 Llaveros</button>
+        <button class="filter-btn" onclick="filterProducts('fiestas')">🎉 Fiestas</button>
+        <button class="filter-btn" onclick="filterProducts('tobilleras')">🦶 Tobilleras</button>
+        <button class="filter-btn" onclick="filterProducts('esclavas')">⛓️ Esclavas</button>
+        <button class="filter-btn" onclick="filterProducts('otros')">🌟 Otros</button>
+    </div>
+
+    <!-- Productos -->
+    <main class="container">
+        <div id="products-grid" class="products-grid">
+            <!-- Los productos se cargarán aquí dinámicamente -->
+        </div>
+    </main>
+
+    <!-- Mini Carrito -->
+    <div id="cart-sidebar" class="cart-sidebar">
+        <div class="cart-header">
+            <h2>🛒 Mi Carrito</h2>
+            <button onclick="toggleCart()" class="close-btn">✖</button>
+        </div>
+        
+        <!-- Temporizador del carrito -->
+        <div id="cart-timer" class="cart-timer" style="display: none;">
+            <div class="timer-icon">⏱️</div>
+            <div class="timer-text">
+                <div class="timer-label">Tiempo restante para completar tu pedido:</div>
+                <div class="timer-display" id="timer-display">10:00</div>
+            </div>
+        </div>
+        
+        <div id="cart-items" class="cart-items">
+            <!-- Items del carrito -->
+        </div>
+        
+        <div class="cart-footer">
+            <div class="cart-total">
+                <strong>Total:</strong>
+                <span id="cart-total">$0.00</span>
+            </div>
+            <button onclick="sendWhatsAppOrder()" class="btn-whatsapp">
+                📱 Solicitar por WhatsApp
+            </button>
+            <button onclick="clearCart()" class="btn-secondary">Vaciar Carrito</button>
+        </div>
+    </div>
+
+    <!-- Overlay -->
+    <div id="overlay" class="overlay" onclick="toggleCart()"></div>
+
+    <!-- Audio para sonido de agregar al carrito -->
+    <audio id="cart-sound" preload="auto">
+        <source src="AgregarCarro.mp3" type="audio/mpeg">
+        <source src="AgregarCarro.ogg" type="audio/ogg">
+    </audio>
+
+    <!-- Audio para avisos/alertas -->
+    <audio id="alert-sound" preload="auto">
+        <source src="aviso.mp3" type="audio/mpeg">
+        <source src="aviso.mp3" type="audio/mpeg">
+    </audio>
+
+    <script src="script.js"></script>
+</body>
+</html>

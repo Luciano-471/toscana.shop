@@ -1,0 +1,7 @@
+agrega un item de bienvenida agradable y amigable con algúna carita
+
+ajuste para teléfonos
+
+que el numero de tiket se vaya cambiando cada vez que haces uno nuevo de manera ascendente.
+
+agregar descuento, donde se pueda editar el producto en admin y agregar un descuento, que aparezca tachado como mercado libre.
